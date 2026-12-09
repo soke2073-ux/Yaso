@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>هدية خاصة من محمود إلى ياسو 💌</title>
+    
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- تحميل خطوط عربية أنيقة (Cairo & Amiri) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- تحميل Tone.js للمؤثرات الصوتية اللطيفة بدون روابط خارجية -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        :root {
+            --bg-cream: #FFF8F5;
+            --soft-rose: #FFE4E9;
+            --deep-rose: #E11D48;
+            --warm-gold: #D97706;
+            --gold-light: #FDE68A;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #FFF8F5 0%, #FFE4E9 50%, #FDE8E8 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #4A252C;
+            user-select: none;
+        }
+
+        .font-poetic {
+            font-family: 'Amiri', serif;
+        }
+
+        /* حركة الظرف والنبض */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-12px) rotate(1.5deg); }
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 10px 30px -5px rgba(225, 29, 72, 0.25); }
+            50% { box-shadow: 0 15px 40px 5px rgba(225, 29, 72, 0.45); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .envelope-float {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .btn-glow {
+            animation: pulse-glow 2.5s infinite;
+        }
+
+        .gold-shimmer {
+            background: linear-gradient(90deg, #B45309, #F59E0B, #FDE68A, #F59E0B, #B45309);
+            background-size: 200% auto;
+            color: transparent;
+            -webkit-background-clip: text;
+            background-clip: text;
+            animation: shimmer 4s linear infinite;
+        }
+
+        /* زجاج شفاف ناعم */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 20px 50px rgba(190, 24, 93, 0.1);
+        }
+
+        /* مؤشر الكتابة التدريجية */
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 0.8s infinite;
+            color: #E11D48;
+            font-weight: bold;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* انتقالات ناعمة للشاشات */
+        .fade-out {
+            opacity: 0;
+            transform: scale(0.95) translateY(-20px);
+            pointer-events: none;
+            transition: all 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .fade-in {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            transition: all 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* تنسيق شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFF8F5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FDA4AF;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="relative flex items-center justify-center min-h-screen p-4 sm:p-6">
+
+    <!-- خلفية القلوب والنجوم المتحركة (Canvas) -->
+    <canvas id="bgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- إشعار منبثق مخصص (بديل alert) -->
+    <div id="toastNotification" class="fixed top-5 left-1/2 transform -translate-x-1/2 z-50 transition-all duration-300 opacity-0 -translate-y-4 pointer-events-none">
+        <div class="bg-rose-600 text-white px-6 py-3 rounded-full shadow-xl flex items-center gap-2 text-sm sm:text-base font-semibold border border-rose-300">
+            <span id="toastIcon">✨</span>
+            <span id="toastText">تم النسخ بنجاح!</span>
+        </div>
+    </div>
+
+    <!-- الشاشة الأولى: الظرف / صندوق الهدية التفاعلي -->
+    <main id="introScreen" class="relative z-10 w-full max-w-md mx-auto text-center">
+        <div class="glass-card rounded-3xl p-8 sm:p-10 envelope-float border-2 border-amber-200/70 relative overflow-hidden">
+            
+            <!-- شريط زخرفي ذهبي علوي -->
+            <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-rose-300 via-amber-300 to-rose-300"></div>
+
+            <!-- أيقونة الظرف والختم القلبي SVG -->
+            <div class="w-28 h-28 mx-auto mb-6 relative flex items-center justify-center">
+                <div class="absolute inset-0 bg-rose-200/60 rounded-full animate-ping opacity-40"></div>
+                <svg viewBox="0 0 120 120" class="w-28 h-28 drop-shadow-md">
+                    <!-- جسم الظرف -->
+                    <rect x="10" y="28" width="100" height="68" rx="14" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="3"/>
+                    <!-- طية الظرف السفلية -->
+                    <path d="M12 92 L60 58 L108 92" fill="#FFE4E6" stroke="#FDA4AF" stroke-width="2.5" stroke-linejoin="round"/>
+                    <!-- طية الظرف العلوية -->
+                    <path d="M12 32 L60 66 L108 32" fill="#FECDD3" stroke="#FB7185" stroke-width="2.5" stroke-linejoin="round"/>
+                    <!-- ختم القلب الذهبي/الوردي -->
+                    <circle cx="60" cy="62" r="16" fill="#E11D48" stroke="#FDE68A" stroke-width="2.5"/>
+                    <path d="M60 70 C60 70 50 63.5 50 57.5 C50 54.5 52.5 52.5 55 52.5 C57.2 52.5 59 53.8 60 55.5 C61 53.8 62.8 52.5 65 52.5 C67.5 52.5 70 54.5 70 57.5 C70 63.5 60 70 60 70 Z" fill="#FFF8F5"/>
+                </svg>
+            </div>
+
+            <!-- العنوان الترحيبي -->
+            <span class="inline-block px-4 py-1 rounded-full bg-amber-100/80 text-amber-800 text-xs sm:text-sm font-bold mb-3 border border-amber-200">
+                ✨ ذكرى خاصة منذ ١٣ أغسطس ٢٠٢٦ ✨
+            </span>
+            
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-rose-900 leading-relaxed mb-3">
+                هدية خاصة من <span class="text-rose-600">محمود</span>
+                <br>
+                إلى <span class="gold-shimmer">ياسو</span> 💌
+            </h1>
+
+            <p class="text-rose-700/80 text-sm sm:text-base mb-8 leading-relaxed">
+                بعض اللحظات تُحفر في القلب من أول يوم.. اضغطي بالأسفل لفتح رسالتكِ الخاصة.
+            </p>
+
+            <!-- زر فتح الهدية -->
+            <button id="openGiftBtn" onclick="openGift()" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-l from-rose-500 via-rose-600 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-bold text-lg sm:text-xl shadow-lg btn-glow transition-all duration-300 transform hover:scale-[1.03] active:scale-95 flex items-center justify-center gap-3 cursor-pointer">
+                <span>افتحي الهدية</span>
+                <span class="text-2xl">🎁</span>
+            </button>
+        </div>
+    </main>
+
+    <!-- الشاشة الثانية: محتوى الهدية (العداد والرسالة والأزرار التفاعلية) -->
+    <section id="giftContent" class="hidden relative z-10 w-full max-w-2xl mx-auto opacity-0 my-4">
+        <div class="glass-card rounded-3xl p-6 sm:p-10 border-2 border-rose-200/80 relative overflow-hidden">
+            
+            <!-- زينة علوية -->
+            <div class="flex items-center justify-between border-b border-rose-200/60 pb-4 mb-6">
+                <div class="flex items-center gap-2">
+                    <span class="text-2xl">🌸</span>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold text-rose-900">إلى الغالية ياسو</h2>
+                        <p class="text-xs text-rose-600 font-medium">من محمود بكل مودة وتقدير</p>
+                    </div>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl text-center">
+                    <span class="block text-[11px] text-amber-700 font-semibold">بداية الحكاية</span>
+                    <span class="text-xs sm:text-sm font-bold text-amber-900">١٣ أغسطس ٢٠٢٦</span>
+                </div>
+            </div>
+
+            <!-- قسم العداد الزمني المباشر -->
+            <div class="mb-7">
+                <p class="text-center text-sm sm:text-base font-bold text-rose-800 mb-3 flex items-center justify-center gap-2">
+                    <span>⏳</span>
+                    <span>منذ أن عرفتكِ وحتى هذه اللحظة:</span>
+                </p>
+                
+                <div class="grid grid-cols-4 gap-2 sm:gap-4 text-center" dir="ltr">
+                    <!-- الأيام -->
+                    <div class="bg-gradient-to-b from-white to-rose-50 rounded-2xl p-3 sm:p-4 border border-rose-200/80 shadow-sm">
+                        <span id="daysCount" class="block text-2xl sm:text-3xl font-extrabold text-rose-600">0</span>
+                        <span class="text-xs sm:text-sm font-semibold text-rose-800 mt-1 block">يوم</span>
+                    </div>
+                    <!-- الساعات -->
+                    <div class="bg-gradient-to-b from-white to-rose-50 rounded-2xl p-3 sm:p-4 border border-rose-200/80 shadow-sm">
+                        <span id="hoursCount" class="block text-2xl sm:text-3xl font-extrabold text-rose-600">00</span>
+                        <span class="text-xs sm:text-sm font-semibold text-rose-800 mt-1 block">ساعة</span>
+                    </div>
+                    <!-- الدقائق -->
+                    <div class="bg-gradient-to-b from-white to-rose-50 rounded-2xl p-3 sm:p-4 border border-rose-200/80 shadow-sm">
+                        <span id="minutesCount" class="block text-2xl sm:text-3xl font-extrabold text-rose-600">00</span>
+                        <span class="text-xs sm:text-sm font-semibold text-rose-800 mt-1 block">دقيقة</span>
+                    </div>
+                    <!-- الثواني -->
+                    <div class="bg-gradient-to-b from-white to-amber-50 rounded-2xl p-3 sm:p-4 border border-amber-200/90 shadow-sm">
+                        <span id="secondsCount" class="block text-2xl sm:text-3xl font-extrabold text-amber-600">00</span>
+                        <span class="text-xs sm:text-sm font-semibold text-amber-800 mt-1 block">ثانية</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- بطاقة الرسالة الدافئة بتأثير الكتابة التدريجية -->
+            <div class="bg-gradient-to-br from-[#FFFDFB] to-[#FFF1F3] rounded-2xl p-6 sm:p-8 border border-amber-200/80 shadow-inner relative mb-7">
+                <!-- علامات اقتباس زخرفية -->
+                <span class="absolute top-3 right-4 text-4xl text-rose-200 font-poetic select-none">❝</span>
+                
+                <div id="messageContainer" class="min-h-[160px] sm:min-h-[150px] flex flex-col justify-center">
+                    <p id="typedMessage" class="font-poetic text-xl sm:text-2xl text-rose-950 leading-loose text-justify typing-cursor"></p>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-rose-100 flex items-center justify-between text-xs sm:text-sm text-rose-700 font-semibold">
+                    <span>دمتِ بخير وسعادة دائمة 🌷</span>
+                    <span class="text-amber-700 font-bold">— محمود</span>
+                </div>
+            </div>
+
+            <!-- الأزرار التفاعلية -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <!-- زر إرسال قلوب -->
+                <button onclick="burstHearts()" class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold text-sm sm:text-base shadow-md hover:shadow-lg transition-all transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                    <span>إرسال قلوب لياسو</span>
+                    <span class="text-lg">❤️</span>
+                </button>
+
+                <!-- زر نسخ الرسالة -->
+                <button onclick="copyMessageText()" class="py-3.5 px-5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-sm sm:text-base border border-amber-300 transition-all transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                    <span>نسخ الكلام</span>
+                    <span>📋</span>
+                </button>
+
+                <!-- زر مشاركة على واتساب -->
+                <button onclick="shareOnWhatsApp()" class="py-3.5 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm sm:text-base shadow-md hover:shadow-lg transition-all transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                    <span>واتساب</span>
+                    <span>💬</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // النص الكامل للرسالة من محمود إلى ياسو
+        const loveMessage = `ياسو.. من يوم ١٣ أغسطس ٢٠٢٦ ومعرفتكِ ضافت لأيامي بهجة وطعم مختلف. وجودكِ بيفرق معايا في أبسط تفاصيل يومي، وضحكتكِ وكلامكِ ليهم مكانة غالية جدًا في قلبي. حبيت أعملكِ المساحة البسيطة دي عشان أقولكِ إنكِ إنسانة مميزة، وإن كل يوم بيمر من وقت ما عرفتكِ بيزيد تقديري ومعزتي ليكي.`;
+
+        // تاريخ البداية: 13 أغسطس 2026 الساعة 00:00:00
+        const startDate = new Date('2026-08-13T00:00:00');
+
+        // دالة تشغيل نغمة موسيقية هادئة عند فتح الهدية باستخدام Tone.js
+        function playChimeSound() {
+            try {
+                if (typeof Tone !== 'undefined') {
+                    Tone.start();
+                    const synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "sine" },
+                        envelope: { attack: 0.05, decay: 0.3, sustain: 0.2, release: 1.2 }
+                    }).toDestination();
+                    synth.volume.value = -10;
+                    const now = Tone.now();
+                    synth.triggerAttackRelease("C5", "8n", now);
+                    synth.triggerAttackRelease("E5", "8n", now + 0.15);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.3);
+                    synth.triggerAttackRelease("B5", "4n", now + 0.45);
+                }
+            } catch (e) {
+                // تجاهل أي خطأ صوتي في حال حظر المتصفح للصوت
+            }
+        }
+
+        // دالة فتح الهدية والانتقال للشاشة الرئيسية
+        function openGift() {
+            playChimeSound();
+            burstHearts(35);
+
+            const intro = document.getElementById('introScreen');
+            const content = document.getElementById('giftContent');
+
+            intro.classList.add('fade-out');
+
+            setTimeout(() => {
+                intro.classList.add('hidden');
+                content.classList.remove('hidden');
+                
+                // تفعيل حركة الظهور
+                requestAnimationFrame(() => {
+                    content.classList.add('fade-in');
+                });
+
+                // بدء العداد والكتابة التدريجية
+                updateTimer();
+                setInterval(updateTimer, 1000);
+                typeWriterEffect(loveMessage, 'typedMessage', 40);
+            }, 600);
+        }
+
+        // دالة تحديث العداد الزمني المباشر منذ 13 أغسطس 2026
+        function updateTimer() {
+            const now = new Date();
+            let diff = now - startDate;
+
+            // في حال كان تاريخ الجهاز قبل 13 أغسطس 2026
+            if (diff < 0) diff = 0;
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / 1000 / 60) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('daysCount').textContent = days;
+            document.getElementById('hoursCount').textContent = String(hours).padStart(2, '0');
+            document.getElementById('minutesCount').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('secondsCount').textContent = String(seconds).padStart(2, '0');
+        }
+
+        // تأثير الكتابة التدريجية للرسالة
+        function typeWriterEffect(text, elementId, speed) {
+            const element = document.getElementById(elementId);
+            element.textContent = '';
+            let i = 0;
+
+            function type() {
+                if (i < text.length) {
+                    element.textContent += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                } else {
+                    element.classList.remove('typing-cursor');
+                }
+            }
+            type();
+        }
+
+        // إظهار إشعار لطيف أعلى الشاشة
+        function showToast(message, icon = '✨') {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastText').textContent = message;
+            document.getElementById('toastIcon').textContent = icon;
+
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4');
+            }, 2800);
+        }
+
+        // نسخ الرسالة باستخدام document.execCommand('copy') للتوافق التام
+        function copyMessageText() {
+            const textArea = document.createElement('textarea');
+            textArea.value = loveMessage + "\n\n— محمود 💌";
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast('تم نسخ الرسالة لياسو بنجاح!', '💌');
+                burstHearts(15);
+            } catch (err) {
+                showToast('حدث خطأ أثناء النسخ', '⚠️');
+            }
+
+            document.body.removeChild(textArea);
+        }
+
+        // مشاركة الرسالة مباشرة عبر واتساب
+        function shareOnWhatsApp() {
+            const days = document.getElementById('daysCount').textContent;
+            const whatsappText = `ياسو 💌، بقالي ${days} يوم من يوم ١٣ أغسطس ٢٠٢٦ وأنا مبسوط بوجودك في حياتي:\n\n"${loveMessage}"\n\n— محمود ❤️`;
+            const url = `https://wa.me/?text=${encodeURIComponent(whatsappText)}`;
+            window.open(url, '_blank');
+        }
+
+        /* =========================================================
+           نظام القلوب والنجوم المتحركة في الخلفية (HTML5 Canvas)
+           ========================================================= */
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(x, y, isBurst = false) {
+                this.x = x !== undefined ? x : Math.random() * canvas.width;
+                this.y = y !== undefined ? y : canvas.height + Math.random() * 100;
+                this.size = isBurst ? (Math.random() * 14 + 10) : (Math.random() * 10 + 6);
+                this.speedY = isBurst ? -(Math.random() * 5 + 3) : -(Math.random() * 1.2 + 0.4);
+                this.speedX = isBurst ? (Math.random() - 0.5) * 6 : (Math.random() - 0.5) * 0.8;
+                this.opacity = Math.random() * 0.5 + 0.35;
+                this.isBurst = isBurst;
+                this.type = Math.random() > 0.35 ? 'heart' : 'star';
+                const colors = ['#FB7185', '#F43F5E', '#FDA4AF', '#FBBF24', '#F59E0B'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.03;
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX;
+                this.rotation += this.rotationSpeed;
+
+                if (this.isBurst) {
+                    this.opacity -= 0.012;
+                    this.speedY += 0.08; // جاذبية خفيفة للقلوب المنطلقة
+                } else if (this.y < -30) {
+                    this.y = canvas.height + 20;
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+
+            draw() {
+                if (this.opacity <= 0) return;
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+
+                if (this.type === 'heart') {
+                    const s = this.size / 15;
+                    ctx.scale(s, s);
+                    ctx.beginPath();
+                    ctx.moveTo(0, 5);
+                    ctx.bezierCurveTo(0, 0, -10, -5, -10, 3);
+                    ctx.bezierCurveTo(-10, 10, 0, 15, 0, 18);
+                    ctx.bezierCurveTo(0, 15, 10, 10, 10, 3);
+                    ctx.bezierCurveTo(10, -5, 0, 0, 0, 5);
+                    ctx.fill();
+                } else {
+                    // رسم نجمة ناعمة
+                    const spikes = 4;
+                    const outerRadius = this.size * 0.6;
+                    const innerRadius = this.size * 0.22;
+                    ctx.beginPath();
+                    for (let i = 0; i < spikes * 2; i++) {
+                        const r = i % 2 === 0 ? outerRadius : innerRadius;
+                        const angle = (i * Math.PI) / spikes;
+                        ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        // تهيئة الجزيئات الهادئة في الخلفية
+        function initParticles() {
+            particles = [];
+            const count = window.innerWidth < 600 ? 22 : 38;
+            for (let i = 0; i < count; i++) {
+                const p = new Particle();
+                p.y = Math.random() * canvas.height;
+                particles.push(p);
+            }
+        }
+
+        // إطلاق دفعة قلوب عند الضغط على الزر
+        function burstHearts(count = 25) {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height * 0.65;
+            for (let i = 0; i < count; i++) {
+                const p = new Particle(
+                    centerX + (Math.random() - 0.5) * 140,
+                    centerY + (Math.random() - 0.5) * 60,
+                    true
+                );
+                p.type = 'heart';
+                particles.push(p);
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].isBurst && particles[i].opacity <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.onload = function () {
+            initParticles();
+            animateParticles();
+        };
+    </script>
+</body>
+</html>
